@@ -89,7 +89,7 @@ if __name__ == '__main__':
 
 ```
 
-And here's the template file (you simply denote a parameter with the `{{}}`:
+And here's the template file (you simply denote a parameter with the `{{}}`):
 
 ```
 HPCG benchmark input file

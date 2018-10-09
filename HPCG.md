@@ -63,8 +63,52 @@ This script simply defines a search domain for a single variable and then optimi
 
 ### Jinja2
 
+Jinja2 is a templating package that we can use to produce the config file we need for the HPCG executable. Jinja2 lets us write a template file with some optional parameters that can be updated at run time. This means we can programmatically write a config file based upon the parameters chosen by hyperopt. Below is an example script that uses Jinja2 to fill out a template:
+
+```python
+from jinja2 import FileSystemLoader, Environment
+
+TEMPLATE_FILE = "template.txt"
+HPCG_CONFIG_FILE = "hpcg.dat"
+
+TEST_SIZE = 32
+
+def main():
+    templateLoader = FileSystemLoader(searchpath="./")
+    templateEnv = Environment(loader=templateLoader)
+    template = templateEnv.get_template(TEMPLATE_FILE)
+    output_text = template.render(dimx=TEST_SIZE,
+                                  dimy=TEST_SIZE,
+                                  dimz=TEST_SIZE)
+
+    with open(HPCG_CONFIG_FILE, "w") as file_handle:
+        file_handle.write(output_text)
+
+if __name__ == '__main__':
+    main()
+
+```
+
+And here's the template file (you simply denote a parameter with the `{{}}`:
+
+```
+HPCG benchmark input file
+Sandia National Laboratories; University of Tennessee, Knoxville
+{{ dimx }} {{ dimy }} {{ dimz }}
+60
+```
+
+Finally below is the output file written at the end of the script:
+
+```
+HPCG benchmark input file
+Sandia National Laboratories; University of Tennessee, Knoxville
+32 32 32
+60
+```
+
 ## Results
 
-I optimised the NVIDA HPCG V100 binary over the number of GPUs and problem size (I kept the size of each dimension equal). The output of this optimisation is below, the red dot in the plot is the one that was found to produce the highest perforce (i.e. the most GFLOP/s).
+I optimised the GFLOPS produced by the NVIDA HPCG V100 binary by searching over the number of GPUs and problem size (I kept the size of each dimension equal). The output of this optimisation is below, the red dot in the plot is the one that was found to produce the highest perforce (i.e. the most GFLOP/s).
 
 ![HPCG performance plot](https://github.com/muscct/optimisation/blob/master/hpcg/scatter.png)

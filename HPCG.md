@@ -109,6 +109,8 @@ Sandia National Laboratories; University of Tennessee, Knoxville
 
 ## Results
 
-I optimised the GFLOPS produced by the NVIDA HPCG V100 binary by searching over the number of GPUs and problem size (I kept the size of each dimension equal). The output of this optimisation is below, the red dot in the plot is the one that was found to produce the highest perforce (i.e. the most GFLOP/s).
+I optimised the GFLOPS produced by the NVIDA HPCG V100 binary by searching over the number of GPUs and problem size (I kept the size of each dimension equal). The output of this optimisation is below, the red dot in the plot is the one that was found to produce the highest performance (i.e. the most GFLOP/s).
 
 ![HPCG performance plot](https://github.com/muscct/optimisation/blob/master/hpcg/scatter.png)
+
+Just a final implementation note, I used the `check_output` from the `subprocess` module in Python. I then piped the output into a Python object and parsed the output knowing specifically where the GFLOP/s are printed in the output. Looking at the output now, successful runs of the HPCG binary also write the output to file, which might be easier to parse.

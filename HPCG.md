@@ -33,13 +33,15 @@ Hyperopt current supports two kinds of parameter search algorithms: random searc
 
 The other third-party Python package I have used is the [Jinja2](http://jinja.pocoo.org/docs/2.10/) package. Jinja2 is a nice package for templating. This makes it easy to write the hyper-parameters chosen by Hyperopt into the `HPCG.dat` file.
 
+### Hyperopt
+
 Okay lets get into the code. So, like I said the optimisation is made pretty easy by Hyperopt. A simple optimisation script looks something like:
 
 ```python
 from hyperopt import hp, tpe, fmin
 
 def main():
-    search_variable = hp.uniform("test_variable", 0, 10)
+    search_variable = hp.uniform("test_variable", -10, 10)
 
     best = fmin(fn=test_function,
                 space=search_variable,
@@ -56,6 +58,10 @@ if __name__ == '__main__':
     main()
 
 ```
+
+This script simply defines a search domain for a single variable and then optimises a simple quadratic function within that domain. You can see we are passing the tpe optimisation algorithm as well as a number of steps, 100, to optimise for into the `fmin` function. Finally we print best parameter choice encountered during the optimisation.
+
+### Jinja2
 
 ## Results
 

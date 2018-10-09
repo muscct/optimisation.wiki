@@ -1,0 +1,58 @@
+The first application I have played around with is the [HPCG](http://www.hpcg-benchmark.org) implementation that has been [optimised for GPUs by NVIDIA](https://www.hpcg-benchmark.org/software/index.html), mostly because they have some precompiled binaries that make getting started easier.
+
+## Environment
+
+First of all the environment set up I am testing on is a [DGX1](https://www.nvidia.com/en-us/data-center/dgx-1/) server, with [V100 GPUs](https://www.nvidia.com/en-us/data-center/tesla-v100/). These are on the [CSIRO Bracewell](https://confluence.csiro.au/display/SC/CSIRO+Accelerator+Cluster+-+Bracewell) cluster so the environment specification below will be slightly different on the Dell box, but still similar.
+
+The [HPCG binary](https://www.hpcg-benchmark.org/software/view.html?id=254) has relatively few dependancies, so to run the application I only had to load two modules:
+
+```shell
+module load cuda/9.0.176
+module load openmpi/1.10.7-gcc
+```
+
+And as I'll describe below I am also using Python to perform some optimisation so I also loaded the Python module:
+
+```shell
+module load python/3.6.5
+```
+
+I am using a couple of third party Python packages that I will outline in the next section, but just to set up the Python environment we just need to create a virtualenv and pip install the packages
+
+```shell
+virtualenv hpcg
+source hpcg/bin/activate
+pip install jinja2 hyperopt
+```
+
+## Optimisation
+
+So as you might have noted above, I am just playing around with the [hyperopt](http://hyperopt.github.io/hyperopt/) package. This is a package that seems to have grand designs but is probably not quite at delivering everything they want to at the moment. Still, it is pretty easy to set up, and is enough to run some quick optimisation runs on HPCG.
+
+Hyperopt current supports two kinds of parameter search algorithms: random search and Tree of Parzen Estimators (TPE), [[Bergstra2011](https://papers.nips.cc/paper/4443-algorithms-for-hyper-parameter-optimization)][[Bergstra2013](http://proceedings.mlr.press/v28/bergstra13.pdf)]. The results I show below were obtained using the TPE optimiser which is trying to be a little smarter than purely random.
+
+The other third-party Python package I have used is the [Jinja2](http://jinja.pocoo.org/docs/2.10/) package. Jinja2 is a nice package for templating. This makes it easy to write the hyper-parameters chosen by Hyperopt into the `HPCG.dat` file.
+
+Okay lets get into the code. So, like I said the optimisation is made pretty easy by Hyperopt. A simple optimisation script looks something like:
+
+```python
+from hyperopt import hp, tpe, fmin
+
+def main():
+    search_variable = hp.uniform("test_variable", 0, 10)
+
+    best = fmin(fn=test_function,
+                space=search_variable,
+                algo=tpe.suggest,
+                max_evals=100,
+               )
+
+    print(best)
+
+def test_function(test_variable):
+    return test_variable ** 2
+
+if __name__ == '__main__':
+    main()
+
+```

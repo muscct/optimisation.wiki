@@ -61,4 +61,4 @@ if __name__ == '__main__':
 
 I optimised the NVIDA HPCG V100 binary over the number of GPUs and problem size (I kept the size of each dimension equal). The output of this optimisation is below, the red dot in the plot is the one that was found to produce the highest perforce (i.e. the most GFLOP/s).
 
-![HPCG performance plot](https://github.com/muscct/optimisation/blob/master/scatter.png)
+![HPCG performance plot](https://github.com/muscct/optimisation/blob/master/hpcg/scatter.png)
